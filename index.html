@@ -1,0 +1,611 @@
+
+<h2 class="sr-only">Piattaforma Remedia & AVI - Wine Asset Management PoC</h2>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);background:transparent}
+.app{padding:0 0 2rem}
+.header{background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-tertiary);padding:1rem 1.25rem;display:flex;align-items:center;gap:12px;margin-bottom:0}
+.header-logo{width:36px;height:36px;background:#3C3489;border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center;color:#EEEDFE;font-size:13px;font-weight:500;flex-shrink:0}
+.header-title{font-size:15px;font-weight:500;color:var(--color-text-primary)}
+.header-sub{font-size:12px;color:var(--color-text-secondary)}
+.header-badges{display:flex;gap:6px;margin-left:auto}
+.badge{font-size:11px;padding:3px 8px;border-radius:var(--border-radius-md);font-weight:500}
+.badge-remedia{background:#EEEDFE;color:#3C3489}
+.badge-avi{background:#E1F5EE;color:#085041}
+.nav{display:flex;border-bottom:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary);overflow-x:auto}
+.nav-btn{padding:10px 14px;font-size:12px;font-weight:500;color:var(--color-text-secondary);border:none;background:none;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all .15s}
+.nav-btn.active{color:#3C3489;border-bottom-color:#3C3489}
+.nav-btn:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+.content{padding:1.25rem}
+.section-title{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:.75rem}
+.card-header{display:flex;align-items:center;gap:8px;margin-bottom:.75rem}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.75rem}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.75rem;margin-bottom:.75rem}
+.form-single{margin-bottom:.75rem}
+label{font-size:12px;color:var(--color-text-secondary);display:block;margin-bottom:4px}
+input,select,textarea{width:100%;font-size:13px;border-radius:var(--border-radius-md)}
+textarea{resize:vertical;min-height:60px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;font-size:13px;font-weight:500;border-radius:var(--border-radius-md);cursor:pointer;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);transition:all .15s}
+.btn:hover{background:var(--color-background-secondary)}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:#3C3489;color:#EEEDFE;border-color:#3C3489}
+.btn-primary:hover{background:#26215C}
+.btn-success{background:#085041;color:#E1F5EE;border-color:#085041}
+.btn-success:hover{background:#04342C}
+.btn-warning{background:#854F0B;color:#FAEEDA;border-color:#854F0B}
+.btn-danger{background:#993C1D;color:#FAECE7;border-color:#993C1D}
+.btn-sm{padding:5px 10px;font-size:11px}
+.btn-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem}
+.lot-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem;margin-bottom:.75rem;cursor:pointer;transition:border-color .15s}
+.lot-card:hover{border-color:#7F77DD}
+.lot-card.selected{border:1.5px solid #534AB7}
+.lot-header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.lot-name{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.lot-meta{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+.status-pill{font-size:10px;font-weight:500;padding:3px 8px;border-radius:99px;flex-shrink:0}
+.pill-active{background:#E1F5EE;color:#085041}
+.pill-pledged{background:#EEEDFE;color:#3C3489}
+.pill-fund{background:#FAEEDA;color:#633806}
+.pill-plan{background:#EAF3DE;color:#27500A}
+.pill-tokenized{background:#E6F1FB;color:#0C447C}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:.75rem;margin-bottom:1rem}
+.metric{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:.75rem;text-align:center}
+.metric-val{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.metric-lbl{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.timeline{padding:.5rem 0}
+.tl-item{display:flex;gap:10px;padding-bottom:1rem;position:relative}
+.tl-item:not(:last-child):before{content:'';position:absolute;left:11px;top:22px;bottom:0;width:1px;background:var(--color-border-tertiary)}
+.tl-dot{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:11px}
+.tl-dot-reg{background:#EEEDFE;color:#3C3489}
+.tl-dot-env{background:#E1F5EE;color:#085041}
+.tl-dot-tok{background:#E6F1FB;color:#0C447C}
+.tl-dot-plan{background:#EAF3DE;color:#27500A}
+.tl-dot-pledge{background:#FAEEDA;color:#633806}
+.tl-dot-fund{background:#FAECE7;color:#993C1D}
+.tl-body{flex:1}
+.tl-title{font-size:12px;font-weight:500;color:var(--color-text-primary)}
+.tl-time{font-size:11px;color:var(--color-text-secondary)}
+.tl-detail{font-size:11px;color:var(--color-text-secondary);margin-top:2px;line-height:1.5}
+.env-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:.5rem}
+.env-item{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:.5rem;text-align:center}
+.env-val{font-size:14px;font-weight:500}
+.env-lbl{font-size:10px;color:var(--color-text-secondary)}
+.token-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:4px;margin-top:.75rem}
+.token-chip{height:28px;border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500}
+.chip-avail{background:#E6F1FB;color:#185FA5;border:0.5px solid #85B7EB}
+.chip-sold{background:#EAF3DE;color:#3B6D11;border:0.5px solid #97C459}
+.chip-pledged{background:#EEEDFE;color:#534AB7;border:0.5px solid #AFA9EC}
+.chip-fund{background:#FAEEDA;color:#854F0B;border:0.5px solid #FAC775}
+.chip-reserved{background:var(--color-background-secondary);color:var(--color-text-secondary);border:0.5px solid var(--color-border-tertiary)}
+.info-box{background:var(--color-background-secondary);border-left:2px solid #534AB7;border-radius:0 var(--border-radius-md) var(--border-radius-md) 0;padding:.75rem 1rem;font-size:12px;color:var(--color-text-secondary);margin-bottom:.75rem;line-height:1.6}
+.info-box.success{border-left-color:#1D9E75;background:#E1F5EE}
+.info-box.warning{border-left-color:#BA7517;background:#FAEEDA}
+.plan-card{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:.75rem 1rem;margin-bottom:.5rem}
+.plan-header{display:flex;align-items:center;justify-content:space-between}
+.plan-title{font-size:13px;font-weight:500}
+.plan-detail{font-size:11px;color:var(--color-text-secondary);margin-top:4px;line-height:1.6}
+.hash{font-family:var(--font-mono);font-size:10px;color:var(--color-text-secondary);word-break:break-all;background:var(--color-background-secondary);padding:6px 8px;border-radius:var(--border-radius-md);margin-top:4px}
+.divider{border:none;border-top:0.5px solid var(--color-border-tertiary);margin:.75rem 0}
+.empty{text-align:center;padding:2rem;color:var(--color-text-secondary);font-size:13px}
+.alert{padding:.6rem 1rem;border-radius:var(--border-radius-md);font-size:12px;font-weight:500;margin-bottom:.75rem}
+.alert-success{background:#E1F5EE;color:#085041}
+.alert-error{background:#FCEBEB;color:#A32D2D}
+</style>
+
+<div class="app">
+  <div class="header">
+    <div class="header-logo">R/A</div>
+    <div>
+      <div class="header-title">Remedia & AVI — Wine Asset Platform</div>
+      <div class="header-sub">Certificazione · Blockchain · Tokenizzazione · Finanziamento</div>
+    </div>
+    <div class="header-badges">
+      <span class="badge badge-remedia"><i class="ti ti-certificate" aria-hidden="true"></i> Remedia</span>
+      <span class="badge badge-avi"><i class="ti ti-cpu" aria-hidden="true"></i> AVI</span>
+    </div>
+  </div>
+
+  <div class="nav" id="nav"></div>
+  <div class="content" id="main-content"></div>
+</div>
+
+<script>
+const TABS = [
+  {id:'register', label:'Registra Lotto', icon:'ti-plus'},
+  {id:'lots', label:'Lotti & Blockchain', icon:'ti-list'},
+  {id:'tokenize', label:'Tokenizzazione', icon:'ti-coins'},
+  {id:'plans', label:'Piano di Acquisto', icon:'ti-shopping-cart'},
+  {id:'lombard', label:'Prestito Lombard', icon:'ti-building-bank'},
+  {id:'fund', label:'Fondo Investimento', icon:'ti-trending-up'},
+];
+
+const STATE = {
+  tab: 'register',
+  alert: null,
+  lots: [
+    {
+      id:'LOT-2024-001',
+      cantina:'Biondi Santi',
+      vino:'Brunello di Montalcino Riserva',
+      descrizione:'Selezione delle migliori uve Sangiovese Grosso provenienti dal Greppo. Affinamento 5 anni in botte grande di rovere.',
+      annata:2019,
+      dataReg:'2024-01-15',
+      proprietario:'Giovanni Rossi',
+      numBottiglie:600,
+      prezzoBottiglia:320,
+      sito:'Cantina Storica – Montalcino (SI)',
+      tokenizzato:true,
+      tokenTotali:600,
+      tokenDisponibili:340,
+      tokenVenduti:120,
+      tokenVincolati:100,
+      tokenFondo:40,
+      status:'active',
+      blockchain:[
+        {tipo:'reg',data:'2024-01-15 09:12',titolo:'Registrazione lotto',dettaglio:'Lotto registrato da Remedia. Hash certificazione: 0x7f3a…b12c',hash:'0x7f3a4e9d2c1b8a6f3e7d9c4b2a1f8e6d3c9b7a4f2e1d8c6b3a9f7e4d2c1b8'},
+        {tipo:'env',data:'2024-01-15 10:00',titolo:'Parametri ambientali iniziali',dettaglio:'T: 12.4°C | Umidità: 68% | Lux: 0 | Vibr.: 0.02g',hash:'0x1b8c6d3f9a7e4b2c8d6f3a9c7e4b2d8f6a3c9e7b4d2f8a6c3e9b7d4f2a8c'},
+        {tipo:'tok',data:'2024-01-20 14:30',titolo:'Tokenizzazione eseguita',dettaglio:'600 token ERC-1155 emessi su AVI Chain. Contract: 0x5d8e…a3f1',hash:'0x5d8e9f3a7c4b2e8f6d3a9c7e4b2f8d6a3c9e7b4d2f8a6c3e9b7d4f2a8c6d'},
+        {tipo:'env',data:'2024-03-01 08:00',titolo:'Rilevazione periodica',dettaglio:'T: 12.1°C | Umidità: 70% | Lux: 0 | Vibr.: 0.01g — Parametri OK',hash:'0x9c7e4b2d8f6a3c9e7b4d2f8a6c3e9b7d4f2a8c6d3e9b7d4f2a8c6d3e9b7d4'},
+        {tipo:'plan',data:'2024-03-10 11:20',titolo:'Piano acquisto attivato',dettaglio:'Utente: Marco Bianchi — 10 bt/mese × 12 mesi + custodia 3 anni',hash:'0xf2a8c6d3e9b7d4f2a8c6d3e9b7d4f2a8c6d3e9b7d4f2a8c6d3e9b7d4f2a8c'},
+        {tipo:'pledge',data:'2024-04-01 09:00',titolo:'Vincolo Lombard',dettaglio:'100 token vincolati a favore di Mediobanca. Prestito: €28.000 — Scad.: 2026-04-01',hash:'0xa8c6d3e9b7d4f2a8c6d3e9b7d4f2a8c6d3e9b7d4f2a8c6d3e9b7d4f2a8c6d'},
+        {tipo:'fund',data:'2024-05-15 15:00',titolo:'Quota fondo investimento',dettaglio:'40 token allocati a Wine Capital Fund I. Scadenza: 2029-01-01',hash:'0xd3e9b7d4f2a8c6d3e9b7d4f2a8c6d3e9b7d4f2a8c6d3e9b7d4f2a8c6d3e9b'},
+        {tipo:'env',data:'2024-06-01 08:00',titolo:'Rilevazione periodica',dettaglio:'T: 11.9°C | Umidità: 69% | Lux: 0 | Vibr.: 0.01g — Parametri OK',hash:'0xe9b7d4f2a8c6d3e9b7d4f2a8c6d3e9b7d4f2a8c6d3e9b7d4f2a8c6d3e9b7d'},
+      ]
+    },
+    {
+      id:'LOT-2024-002',
+      cantina:'Sassicaia - Tenuta San Guido',
+      vino:'Sassicaia DOC',
+      descrizione:'Blend Cabernet Sauvignon/Cabernet Franc, vigneti di Bolgheri. Affinamento 24 mesi in barrique di rovere francese.',
+      annata:2020,
+      dataReg:'2024-02-20',
+      proprietario:'Elena Ferretti',
+      numBottiglie:300,
+      prezzoBottiglia:280,
+      sito:'Tenuta San Guido – Bolgheri (LI)',
+      tokenizzato:false,
+      tokenTotali:0,
+      tokenDisponibili:0,
+      tokenVenduti:0,
+      tokenVincolati:0,
+      tokenFondo:0,
+      status:'active',
+      blockchain:[
+        {tipo:'reg',data:'2024-02-20 10:30',titolo:'Registrazione lotto',dettaglio:'Lotto registrato da Remedia. Hash certificazione: 0x3b8a…c94e',hash:'0x3b8af9c4e2d7a6b1f8e3d9c7a4b2f6e1d8c3a9f7e4b2d8c6a3f9e7b4d2c8a6'},
+        {tipo:'env',data:'2024-02-20 11:00',titolo:'Parametri ambientali iniziali',dettaglio:'T: 13.2°C | Umidità: 65% | Lux: 0 | Vibr.: 0.03g',hash:'0x4c9bf7e3d8a5c2f9e7b4d1c8a6f3e9c7b4d2a8f6e3c9b7d4f2a8c6e3b9d7f4'},
+      ]
+    }
+  ],
+  plans:[
+    {lotId:'LOT-2024-001',utente:'Marco Bianchi',qtaMensile:10,durataMesi:12,custodiaAnni:3,assicurazione:true,importoMensile:3200,dataInizio:'2024-03-10',stato:'attivo'}
+  ],
+  lombards:[
+    {lotId:'LOT-2024-001',ente:'Mediobanca',tokenVincolati:100,importoPrestito:28000,tasso:4.5,scadenza:'2026-04-01',stato:'attivo'}
+  ],
+  funds:[
+    {lotId:'LOT-2024-001',fondo:'Wine Capital Fund I',tokenAllocati:40,valore:12800,scadenza:'2029-01-01',stato:'attivo'}
+  ]
+};
+
+let selLot = STATE.lots[0]?.id || null;
+
+function fakeHash(){
+  return '0x'+Array.from({length:64},()=>'0123456789abcdef'[Math.floor(Math.random()*16)]).join('');
+}
+function now(){
+  return new Date().toISOString().slice(0,16).replace('T',' ');
+}
+function showAlert(msg,type='success'){
+  STATE.alert={msg,type};
+  render();
+  setTimeout(()=>{STATE.alert=null;render();},3200);
+}
+function addBlockchainEvent(lotId,tipo,titolo,dettaglio){
+  const lot=STATE.lots.find(l=>l.id===lotId);
+  if(!lot)return;
+  lot.blockchain.push({tipo,data:now(),titolo,dettaglio,hash:fakeHash()});
+}
+
+function renderNav(){
+  document.getElementById('nav').innerHTML=TABS.map(t=>
+    `<button class="nav-btn${STATE.tab===t.id?' active':''}" onclick="setTab('${t.id}')"><i class="ti ${t.icon}" aria-hidden="true"></i> ${t.label}</button>`
+  ).join('');
+}
+
+function setTab(t){STATE.tab=t;render();}
+
+function render(){
+  renderNav();
+  const c=document.getElementById('main-content');
+  let html='';
+  if(STATE.alert){
+    html+=`<div class="alert alert-${STATE.alert.type}">${STATE.alert.msg}</div>`;
+  }
+  if(STATE.tab==='register') html+=renderRegister();
+  else if(STATE.tab==='lots') html+=renderLots();
+  else if(STATE.tab==='tokenize') html+=renderTokenize();
+  else if(STATE.tab==='plans') html+=renderPlans();
+  else if(STATE.tab==='lombard') html+=renderLombard();
+  else if(STATE.tab==='fund') html+=renderFund();
+  c.innerHTML=html;
+  attachEvents();
+}
+
+function renderRegister(){
+  return `
+  <div class="section-title"><i class="ti ti-plus" aria-hidden="true"></i> Registrazione nuovo lotto</div>
+  <div class="info-box">Remedia certifica l'autenticità e la provenienza del lotto. AVI registra il digital twin sulla blockchain e attiva il monitoraggio ambientale.</div>
+  <div class="card">
+    <div class="form-row">
+      <div><label>Nome cantina</label><input id="r-cantina" placeholder="es. Biondi Santi"></div>
+      <div><label>Nome vino</label><input id="r-vino" placeholder="es. Brunello di Montalcino"></div>
+    </div>
+    <div class="form-single"><label>Descrizione qualità</label><textarea id="r-desc" placeholder="Descrizione organolettica, affinamento, selezione..."></textarea></div>
+    <div class="form-row-3">
+      <div><label>Anno vendemmia</label><input id="r-annata" type="number" placeholder="2020" min="1900" max="2024"></div>
+      <div><label>N. bottiglie</label><input id="r-bottiglie" type="number" placeholder="600" min="1"></div>
+      <div><label>Prezzo/bottiglia (€)</label><input id="r-prezzo" type="number" placeholder="250" min="1"></div>
+    </div>
+    <div class="form-row">
+      <div><label>Proprietario lotto</label><input id="r-prop" placeholder="Nome e Cognome / Ragione sociale"></div>
+      <div><label>Sito di conservazione</label><input id="r-sito" placeholder="es. Cantina XY – Montalcino (SI)"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btn-register"><i class="ti ti-certificate" aria-hidden="true"></i> Certifica & Registra su Blockchain</button>
+    </div>
+  </div>`;
+}
+
+function renderLots(){
+  const lot = STATE.lots.find(l=>l.id===selLot);
+  return `
+  <div class="section-title"><i class="ti ti-list" aria-hidden="true"></i> Lotti registrati</div>
+  <div style="display:grid;grid-template-columns:280px 1fr;gap:1rem">
+    <div>
+      ${STATE.lots.length===0?'<div class="empty">Nessun lotto registrato</div>':STATE.lots.map(l=>`
+      <div class="lot-card${selLot===l.id?' selected':''}" onclick="selectLot('${l.id}')">
+        <div class="lot-header">
+          <div>
+            <div class="lot-name">${l.vino}</div>
+            <div class="lot-meta">${l.cantina} · ${l.annata}</div>
+            <div class="lot-meta" style="margin-top:2px">${l.id}</div>
+          </div>
+          <span class="status-pill ${l.status==='active'?'pill-active':'pill-pledged'}">${l.tokenizzato?'tokenizzato':'in attesa'}</span>
+        </div>
+      </div>`).join('')}
+    </div>
+    <div>
+      ${lot ? renderLotDetail(lot) : '<div class="empty">Seleziona un lotto</div>'}
+    </div>
+  </div>`;
+}
+
+function renderLotDetail(lot){
+  const valore=(lot.numBottiglie*lot.prezzoBottiglia).toLocaleString('it-IT');
+  const tlIcons={reg:'ti-certificate',env:'ti-thermometer',tok:'ti-coins',plan:'ti-shopping-cart',pledge:'ti-building-bank',fund:'ti-trending-up'};
+  const tlDotClass={reg:'tl-dot-reg',env:'tl-dot-env',tok:'tl-dot-tok',plan:'tl-dot-plan',pledge:'tl-dot-pledge',fund:'tl-dot-fund'};
+  return `
+  <div class="metrics">
+    <div class="metric"><div class="metric-val">${lot.numBottiglie}</div><div class="metric-lbl">Bottiglie</div></div>
+    <div class="metric"><div class="metric-val">€${valore}</div><div class="metric-lbl">Valore totale</div></div>
+    <div class="metric"><div class="metric-val">${lot.tokenDisponibili}</div><div class="metric-lbl">Token liberi</div></div>
+    <div class="metric"><div class="metric-val">${lot.tokenVincolati+lot.tokenFondo}</div><div class="metric-lbl">Token vincolati</div></div>
+  </div>
+  <div class="card">
+    <div style="font-size:13px;font-weight:500;margin-bottom:.5rem">${lot.vino} — ${lot.cantina}</div>
+    <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:.5rem">${lot.descrizione}</div>
+    <div style="font-size:11px;color:var(--color-text-secondary);line-height:1.8">
+      Proprietario: <strong>${lot.proprietario}</strong> · Sito: ${lot.sito}<br>
+      Registrato il: ${lot.dataReg} · N. lotto: ${lot.id}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><i class="ti ti-timeline" style="color:#534AB7" aria-hidden="true"></i><span style="font-size:13px;font-weight:500">Storia Blockchain</span></div>
+    <div class="timeline">
+      ${lot.blockchain.map(e=>`
+      <div class="tl-item">
+        <div class="tl-dot ${tlDotClass[e.tipo]||'tl-dot-reg'}"><i class="ti ${tlIcons[e.tipo]||'ti-circle'}" style="font-size:10px" aria-hidden="true"></i></div>
+        <div class="tl-body">
+          <div class="tl-title">${e.titolo}</div>
+          <div class="tl-time">${e.data}</div>
+          <div class="tl-detail">${e.dettaglio}</div>
+          <div class="hash">${e.hash}</div>
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>
+  ${lot.tokenizzato?`
+  <div class="card">
+    <div class="card-header"><i class="ti ti-coins" style="color:#185FA5" aria-hidden="true"></i><span style="font-size:13px;font-weight:500">Mappa token (${lot.tokenTotali} totali)</span></div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;font-size:11px;margin-bottom:.5rem">
+      <span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;background:#B5D4F4;border-radius:3px;display:inline-block"></span>Disponibili (${lot.tokenDisponibili})</span>
+      <span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;background:#C0DD97;border-radius:3px;display:inline-block"></span>Venduti/Piani (${lot.tokenVenduti})</span>
+      <span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;background:#AFA9EC;border-radius:3px;display:inline-block"></span>Vincolati Lombard (${lot.tokenVincolati})</span>
+      <span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:12px;background:#FAC775;border-radius:3px;display:inline-block"></span>Fondo (${lot.tokenFondo})</span>
+    </div>
+    <div class="token-grid">
+      ${Array.from({length:Math.min(lot.tokenTotali,120)},(_,i)=>{
+        const rank=i+1;
+        let cls='chip-avail',lbl='';
+        if(rank<=lot.tokenVenduti){cls='chip-sold';lbl='V';}
+        else if(rank<=lot.tokenVenduti+lot.tokenVincolati){cls='chip-pledged';lbl='L';}
+        else if(rank<=lot.tokenVenduti+lot.tokenVincolati+lot.tokenFondo){cls='chip-fund';lbl='F';}
+        else lbl='';
+        return `<div class="token-chip ${cls}" title="Token #${rank}">${lbl||rank}</div>`;
+      }).join('')}
+      ${lot.tokenTotali>120?`<div class="token-chip chip-reserved" style="grid-column:span 2">+${lot.tokenTotali-120}</div>`:''}
+    </div>
+  </div>`:''
+  }`;
+}
+
+function renderTokenize(){
+  return `
+  <div class="section-title"><i class="ti ti-coins" aria-hidden="true"></i> Tokenizzazione asset</div>
+  <div class="info-box">AVI emette token digitali (ERC-1155) su blockchain per ogni bottiglia o unità del lotto. Ogni token è il digital twin certificato dell'asset fisico.</div>
+  ${STATE.lots.filter(l=>!l.tokenizzato).length===0?`<div class="info-box success">Tutti i lotti registrati sono già tokenizzati.</div>`:''}
+  ${STATE.lots.map(l=>`
+  <div class="card">
+    <div class="lot-header">
+      <div>
+        <div class="lot-name">${l.vino} — ${l.cantina} (${l.annata})</div>
+        <div class="lot-meta">${l.id} · ${l.numBottiglie} bottiglie · €${(l.numBottiglie*l.prezzoBottiglia).toLocaleString('it-IT')} valore</div>
+      </div>
+      <span class="status-pill ${l.tokenizzato?'pill-tokenized':'pill-active'}">${l.tokenizzato?'tokenizzato':'non tokenizzato'}</span>
+    </div>
+    ${l.tokenizzato?`
+    <div class="info-box success" style="margin-top:.75rem;margin-bottom:0">${l.tokenTotali} token emessi — Disponibili: ${l.tokenDisponibili} · Venduti: ${l.tokenVenduti} · Vincolati: ${l.tokenVincolati+l.tokenFondo}</div>
+    `:`
+    <div class="btn-row">
+      <button class="btn btn-primary btn-sm" onclick="tokenizeLot('${l.id}')"><i class="ti ti-coins" aria-hidden="true"></i> Emetti token AVI Chain</button>
+    </div>`}
+  </div>`).join('')}
+  <div class="card">
+    <div style="font-size:13px;font-weight:500;margin-bottom:.75rem">Riepilogo token piattaforma</div>
+    <div class="metrics">
+      <div class="metric"><div class="metric-val">${STATE.lots.reduce((s,l)=>s+l.tokenTotali,0)}</div><div class="metric-lbl">Token emessi</div></div>
+      <div class="metric"><div class="metric-val">${STATE.lots.reduce((s,l)=>s+l.tokenDisponibili,0)}</div><div class="metric-lbl">Disponibili</div></div>
+      <div class="metric"><div class="metric-val">${STATE.lots.reduce((s,l)=>s+l.tokenVenduti,0)}</div><div class="metric-lbl">Venduti/Piani</div></div>
+      <div class="metric"><div class="metric-val">${STATE.lots.reduce((s,l)=>s+l.tokenVincolati+l.tokenFondo,0)}</div><div class="metric-lbl">Vincolati</div></div>
+    </div>
+  </div>`;
+}
+
+function renderPlans(){
+  const tokenLots=STATE.lots.filter(l=>l.tokenizzato&&l.tokenDisponibili>0);
+  return `
+  <div class="section-title"><i class="ti ti-shopping-cart" aria-hidden="true"></i> Piano di acquisto</div>
+  <div class="info-box">Il piano consente di sottoscrivere il lotto con cadenza periodica e assicurarsi la conservazione fisica in cantina supervisionata fino a maturazione. Include opzione assicurativa.</div>
+  <div class="card">
+    <div class="card-header"><i class="ti ti-user" style="color:#534AB7" aria-hidden="true"></i><span style="font-size:13px;font-weight:500">Nuovo piano</span></div>
+    <div class="form-row">
+      <div><label>Utente acquirente</label><input id="p-utente" placeholder="Nome cognome / CF"></div>
+      <div><label>Lotto</label><select id="p-lot">
+        ${tokenLots.length===0?'<option value="">Nessun lotto disponibile</option>':tokenLots.map(l=>`<option value="${l.id}">${l.vino} (${l.id}) — ${l.tokenDisponibili} token liberi</option>`).join('')}
+      </select></div>
+    </div>
+    <div class="form-row-3">
+      <div><label>Bottiglie/mese</label><input id="p-qta" type="number" placeholder="10" min="1"></div>
+      <div><label>Durata (mesi)</label><input id="p-mesi" type="number" placeholder="12" min="1"></div>
+      <div><label>Custodia (anni)</label><input id="p-custodia" type="number" placeholder="3" min="1"></div>
+    </div>
+    <div class="form-single">
+      <label><input type="checkbox" id="p-assic" style="width:auto;margin-right:6px">Sottoscrivi assicurazione sul bene (copertura furto, danni, deterioramento)</label>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-success" id="btn-plan"><i class="ti ti-check" aria-hidden="true"></i> Attiva piano d'acquisto</button>
+    </div>
+  </div>
+  <div class="section-title" style="margin-top:1rem"><i class="ti ti-list" aria-hidden="true"></i> Piani attivi</div>
+  ${STATE.plans.length===0?'<div class="empty">Nessun piano attivo</div>':STATE.plans.map((p,i)=>{
+    const lot=STATE.lots.find(l=>l.id===p.lotId);
+    return `<div class="plan-card">
+      <div class="plan-header">
+        <div>
+          <div class="plan-title">${p.utente} — ${lot?lot.vino:'Lotto rimosso'}</div>
+          <span class="status-pill pill-plan" style="display:inline-block;margin-top:4px">${p.stato}</span>
+        </div>
+        <div style="text-align:right;font-size:12px;color:var(--color-text-secondary)">€${p.importoMensile.toLocaleString('it-IT')}/mese</div>
+      </div>
+      <div class="plan-detail">
+        <b>${p.qtaMensile} bt/mese × ${p.durataMesi} mesi</b> — Custodia: ${p.custodiaAnni} anni in cantina protetta<br>
+        Totale bottiglie: ${p.qtaMensile*p.durataMesi} · Totale importo: €${(p.importoMensile*p.durataMesi).toLocaleString('it-IT')}<br>
+        Assicurazione: ${p.assicurazione?'<span style="color:#085041">inclusa</span>':'non sottoscritta'} · Avviato: ${p.dataInizio}
+      </div>
+    </div>`;
+  }).join('')}`;
+}
+
+function renderLombard(){
+  const tokenLots=STATE.lots.filter(l=>l.tokenizzato&&l.tokenDisponibili>0);
+  return `
+  <div class="section-title"><i class="ti ti-building-bank" aria-hidden="true"></i> Prestito Lombard</div>
+  <div class="info-box">Il lotto (o quota di esso) viene vincolato a favore di un ente finanziario (banca, SIM). L'ente eroga liquidità al proprietario. Il lotto resta in custodia protetta AVI fino al rientro del prestito.</div>
+  <div class="card">
+    <div class="card-header"><i class="ti ti-building-bank" style="color:#534AB7" aria-hidden="true"></i><span style="font-size:13px;font-weight:500">Nuovo vincolo Lombard</span></div>
+    <div class="form-row">
+      <div><label>Ente finanziario</label><input id="l-ente" placeholder="es. Mediobanca, Finecobank..."></div>
+      <div><label>Lotto da vincolare</label><select id="l-lot">
+        ${tokenLots.length===0?'<option value="">Nessun lotto disponibile</option>':tokenLots.map(l=>`<option value="${l.id}">${l.vino} (${l.id}) — ${l.tokenDisponibili} token liberi</option>`).join('')}
+      </select></div>
+    </div>
+    <div class="form-row-3">
+      <div><label>N. token da vincolare</label><input id="l-token" type="number" placeholder="100" min="1"></div>
+      <div><label>Importo prestito (€)</label><input id="l-importo" type="number" placeholder="25000" min="1000"></div>
+      <div><label>Tasso annuo (%)</label><input id="l-tasso" type="number" placeholder="4.5" step="0.1" min="0"></div>
+    </div>
+    <div class="form-single">
+      <label>Data scadenza prestito</label><input id="l-scad" type="date">
+    </div>
+    <div class="info-box warning" style="margin-top:.5rem">Il lotto resta in cantina supervisionata AVI. I token vincolati non sono trasferibili fino a rientro del prestito.</div>
+    <div class="btn-row">
+      <button class="btn btn-warning" id="btn-lombard"><i class="ti ti-lock" aria-hidden="true"></i> Registra vincolo su blockchain</button>
+    </div>
+  </div>
+  <div class="section-title" style="margin-top:1rem"><i class="ti ti-list" aria-hidden="true"></i> Vincoli attivi</div>
+  ${STATE.lombards.length===0?'<div class="empty">Nessun vincolo Lombard attivo</div>':STATE.lombards.map(lb=>{
+    const lot=STATE.lots.find(l=>l.id===lb.lotId);
+    return `<div class="plan-card">
+      <div class="plan-header">
+        <div>
+          <div class="plan-title">${lb.ente} ← ${lot?lot.vino:'Lotto'}</div>
+          <span class="status-pill pill-pledged" style="display:inline-block;margin-top:4px">${lb.stato}</span>
+        </div>
+        <div style="text-align:right;font-size:12px;color:var(--color-text-secondary)">€${lb.importoPrestito.toLocaleString('it-IT')}</div>
+      </div>
+      <div class="plan-detail">
+        Token vincolati: <b>${lb.tokenVincolati}</b> · Tasso: ${lb.tasso}% p.a. · Scadenza: ${lb.scadenza}<br>
+        Lotto: ${lb.lotId} — Custodia protetta AVI attiva
+      </div>
+    </div>`;
+  }).join('')}`;
+}
+
+function renderFund(){
+  const tokenLots=STATE.lots.filter(l=>l.tokenizzato&&l.tokenDisponibili>0);
+  return `
+  <div class="section-title"><i class="ti ti-trending-up" aria-hidden="true"></i> Fondo d'investimento</div>
+  <div class="info-box">Il lotto (o quota) viene allocato a un fondo d'investimento in economia reale. Il bene resta in custodia protetta AVI fino a termine della maturazione o altra scadenza definita dal fondo.</div>
+  <div class="card">
+    <div class="card-header"><i class="ti ti-trending-up" style="color:#634AB7" aria-hidden="true"></i><span style="font-size:13px;font-weight:500">Nuova allocazione fondo</span></div>
+    <div class="form-row">
+      <div><label>Nome fondo</label><input id="f-fondo" placeholder="es. Wine Capital Fund I"></div>
+      <div><label>Lotto da allocare</label><select id="f-lot">
+        ${tokenLots.length===0?'<option value="">Nessun lotto disponibile</option>':tokenLots.map(l=>`<option value="${l.id}">${l.vino} (${l.id}) — ${l.tokenDisponibili} token liberi</option>`).join('')}
+      </select></div>
+    </div>
+    <div class="form-row">
+      <div><label>N. token da allocare</label><input id="f-token" type="number" placeholder="50" min="1"></div>
+      <div><label>Valore allocazione (€)</label><input id="f-valore" type="number" placeholder="15000" min="1000"></div>
+    </div>
+    <div class="form-single">
+      <label>Scadenza investimento</label><input id="f-scad" type="date">
+    </div>
+    <div class="info-box warning" style="margin-top:.5rem">I token allocati al fondo restano in custodia protetta AVI. La liquidazione avviene a scadenza o su decisione del fondo.</div>
+    <div class="btn-row">
+      <button class="btn btn-danger" id="btn-fund"><i class="ti ti-trending-up" aria-hidden="true"></i> Registra allocazione su blockchain</button>
+    </div>
+  </div>
+  <div class="section-title" style="margin-top:1rem"><i class="ti ti-list" aria-hidden="true"></i> Allocazioni attive</div>
+  ${STATE.funds.length===0?'<div class="empty">Nessuna allocazione fondo attiva</div>':STATE.funds.map(f=>{
+    const lot=STATE.lots.find(l=>l.id===f.lotId);
+    return `<div class="plan-card">
+      <div class="plan-header">
+        <div>
+          <div class="plan-title">${f.fondo} ← ${lot?lot.vino:'Lotto'}</div>
+          <span class="status-pill pill-fund" style="display:inline-block;margin-top:4px">${f.stato}</span>
+        </div>
+        <div style="text-align:right;font-size:12px;color:var(--color-text-secondary)">€${f.valore.toLocaleString('it-IT')}</div>
+      </div>
+      <div class="plan-detail">
+        Token allocati: <b>${f.tokenAllocati}</b> · Scadenza: ${f.scadenza}<br>
+        Lotto: ${f.lotId} — Custodia protetta AVI attiva
+      </div>
+    </div>`;
+  }).join('')}`;
+}
+
+window.selectLot=function(id){selLot=id;render();}
+
+window.tokenizeLot=function(id){
+  const lot=STATE.lots.find(l=>l.id===id);
+  if(!lot)return;
+  lot.tokenizzato=true;
+  lot.tokenTotali=lot.numBottiglie;
+  lot.tokenDisponibili=lot.numBottiglie;
+  lot.tokenVenduti=0;
+  lot.tokenVincolati=0;
+  lot.tokenFondo=0;
+  addBlockchainEvent(id,'tok','Tokenizzazione eseguita',`${lot.numBottiglie} token ERC-1155 emessi su AVI Chain. Contract: 0x${fakeHash().slice(2,10)}…${fakeHash().slice(-4)}`);
+  showAlert(`${lot.numBottiglie} token emessi per ${lot.vino}!`,'success');
+};
+
+function attachEvents(){
+  const br=document.getElementById('btn-register');
+  if(br) br.onclick=()=>{
+    const cantina=document.getElementById('r-cantina').value.trim();
+    const vino=document.getElementById('r-vino').value.trim();
+    const desc=document.getElementById('r-desc').value.trim();
+    const annata=parseInt(document.getElementById('r-annata').value)||0;
+    const bottiglie=parseInt(document.getElementById('r-bottiglie').value)||0;
+    const prezzo=parseInt(document.getElementById('r-prezzo').value)||0;
+    const prop=document.getElementById('r-prop').value.trim();
+    const sito=document.getElementById('r-sito').value.trim();
+    if(!cantina||!vino||!annata||!bottiglie||!prezzo||!prop||!sito){
+      showAlert('Compila tutti i campi obbligatori.','error');return;
+    }
+    const id=`LOT-${new Date().getFullYear()}-${String(STATE.lots.length+1).padStart(3,'0')}`;
+    const newLot={id,cantina,vino,descrizione:desc||'Nessuna descrizione',annata,dataReg:new Date().toISOString().slice(0,10),proprietario:prop,numBottiglie:bottiglie,prezzoBottiglia:prezzo,sito,tokenizzato:false,tokenTotali:0,tokenDisponibili:0,tokenVenduti:0,tokenVincolati:0,tokenFondo:0,status:'active',blockchain:[
+      {tipo:'reg',data:now(),titolo:'Registrazione lotto',dettaglio:`Lotto certificato da Remedia. Proprietario: ${prop}. Sito: ${sito}.`,hash:fakeHash()},
+      {tipo:'env',data:now(),titolo:'Parametri ambientali iniziali',dettaglio:'T: 12.5°C | Umidità: 68% | Lux: 0 | Vibr.: 0.02g — Sensori AVI attivati',hash:fakeHash()},
+    ]};
+    STATE.lots.push(newLot);
+    selLot=id;
+    showAlert(`Lotto ${id} registrato su blockchain con successo!`,'success');
+    STATE.tab='lots';
+    render();
+  };
+
+  const bp=document.getElementById('btn-plan');
+  if(bp) bp.onclick=()=>{
+    const utente=document.getElementById('p-utente').value.trim();
+    const lotId=document.getElementById('p-lot').value;
+    const qta=parseInt(document.getElementById('p-qta').value)||0;
+    const mesi=parseInt(document.getElementById('p-mesi').value)||0;
+    const custodia=parseInt(document.getElementById('p-custodia').value)||0;
+    const assic=document.getElementById('p-assic').checked;
+    if(!utente||!lotId||!qta||!mesi||!custodia){showAlert('Compila tutti i campi.','error');return;}
+    const lot=STATE.lots.find(l=>l.id===lotId);
+    if(!lot){showAlert('Lotto non trovato.','error');return;}
+    if(qta*mesi>lot.tokenDisponibili){showAlert(`Token insufficienti. Disponibili: ${lot.tokenDisponibili}. Richiesti: ${qta*mesi}.`,'error');return;}
+    const totToken=qta*mesi;
+    lot.tokenDisponibili-=totToken;
+    lot.tokenVenduti+=totToken;
+    const importoMensile=qta*lot.prezzoBottiglia;
+    STATE.plans.push({lotId,utente,qtaMensile:qta,durataMesi:mesi,custodiaAnni:custodia,assicurazione:assic,importoMensile,dataInizio:new Date().toISOString().slice(0,10),stato:'attivo'});
+    addBlockchainEvent(lotId,'plan','Piano acquisto attivato',`Utente: ${utente} — ${qta} bt/mese × ${mesi} mesi, custodia ${custodia} anni. Assicurazione: ${assic?'sì':'no'}. Token allocati: ${totToken}`);
+    showAlert(`Piano attivato per ${utente}. ${totToken} token riservati.`,'success');
+  };
+
+  const bl=document.getElementById('btn-lombard');
+  if(bl) bl.onclick=()=>{
+    const ente=document.getElementById('l-ente').value.trim();
+    const lotId=document.getElementById('l-lot').value;
+    const nToken=parseInt(document.getElementById('l-token').value)||0;
+    const importo=parseInt(document.getElementById('l-importo').value)||0;
+    const tasso=parseFloat(document.getElementById('l-tasso').value)||0;
+    const scad=document.getElementById('l-scad').value;
+    if(!ente||!lotId||!nToken||!importo||!scad){showAlert('Compila tutti i campi.','error');return;}
+    const lot=STATE.lots.find(l=>l.id===lotId);
+    if(!lot){showAlert('Lotto non trovato.','error');return;}
+    if(nToken>lot.tokenDisponibili){showAlert(`Token insufficienti. Disponibili: ${lot.tokenDisponibili}. Richiesti: ${nToken}.`,'error');return;}
+    lot.tokenDisponibili-=nToken;
+    lot.tokenVincolati+=nToken;
+    STATE.lombards.push({lotId,ente,tokenVincolati:nToken,importoPrestito:importo,tasso,scadenza:scad,stato:'attivo'});
+    addBlockchainEvent(lotId,'pledge','Vincolo Lombard registrato',`${nToken} token vincolati a favore di ${ente}. Prestito: €${importo.toLocaleString('it-IT')} al ${tasso}% — Scad.: ${scad}`);
+    showAlert(`Vincolo Lombard registrato su blockchain. €${importo.toLocaleString('it-IT')} erogabili da ${ente}.`,'success');
+  };
+
+  const bf=document.getElementById('btn-fund');
+  if(bf) bf.onclick=()=>{
+    const fondo=document.getElementById('f-fondo').value.trim();
+    const lotId=document.getElementById('f-lot').value;
+    const nToken=parseInt(document.getElementById('f-token').value)||0;
+    const valore=parseInt(document.getElementById('f-valore').value)||0;
+    const scad=document.getElementById('f-scad').value;
+    if(!fondo||!lotId||!nToken||!valore||!scad){showAlert('Compila tutti i campi.','error');return;}
+    const lot=STATE.lots.find(l=>l.id===lotId);
+    if(!lot){showAlert('Lotto non trovato.','error');return;}
+    if(nToken>lot.tokenDisponibili){showAlert(`Token insufficienti. Disponibili: ${lot.tokenDisponibili}. Richiesti: ${nToken}.`,'error');return;}
+    lot.tokenDisponibili-=nToken;
+    lot.tokenFondo+=nToken;
+    STATE.funds.push({lotId,fondo,tokenAllocati:nToken,valore,scadenza:scad,stato:'attivo'});
+    addBlockchainEvent(lotId,'fund','Quota fondo investimento',`${nToken} token allocati a ${fondo}. Valore: €${valore.toLocaleString('it-IT')} — Scadenza: ${scad}`);
+    showAlert(`Allocazione al fondo ${fondo} registrata su blockchain.`,'success');
+  };
+}
+
+render();
+</script>
